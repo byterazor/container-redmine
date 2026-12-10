@@ -144,8 +144,10 @@ fi
 
 if [ -n "${SIDEKIQ}" ]; then
     if [ "${SIDEKIQ}" == "true" ]; then
-        echo "Starting Sidekiq for Redmine"
-        RAILS_ENV=production bundle exec sidekiq
+        echo "Starting Sidekiq for Redmine (queues: mailers, additional_tags, default)"
+        # without -q flags sidekiq only processes the 'default' queue;
+        # mail (mailers) and plugin jobs (additional_tags) would never be consumed
+        RAILS_ENV=production bundle exec sidekiq -q mailers -q additional_tags -q default
         exit 0
     fi
 fi
